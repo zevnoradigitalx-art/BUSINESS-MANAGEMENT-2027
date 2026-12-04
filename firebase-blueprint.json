@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Root workspace document for a Google-authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated PII profile for a Google-authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Business product catalog item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 100 },
+        "company": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "maxLength": 150 },
+        "unit": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "category", "company", "name", "unit", "createdAt", "updatedAt"]
+    },
+    "StockCountRecord": {
+      "title": "StockCountRecord",
+      "description": "Monthly opening or closing stock quantity record for a product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "qty": { "type": "number" },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "date": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "productId", "qty", "year", "month", "date", "createdAt", "updatedAt"]
+    },
+    "StockPurchaseRecord": {
+      "title": "StockPurchaseRecord",
+      "description": "Monthly purchase stock record for a product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rate": { "type": "number" },
+        "qty": { "type": "number" },
+        "total": { "type": "number" },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "productId", "rate", "qty", "total", "year", "month", "createdAt", "updatedAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Daily expense record in Money Management.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "amount": { "type": "number" },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "period": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "amount", "year", "month", "period", "createdAt", "updatedAt"]
+    },
+    "SalesRecord": {
+      "title": "SalesRecord",
+      "description": "Daily wholesale and retail sales record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "wholesale": { "type": "number" },
+        "retail": { "type": "number" },
+        "total": { "type": "number" },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "period": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "wholesale", "retail", "total", "year", "month", "period", "createdAt", "updatedAt"]
+    },
+    "PurchaseValueRecord": {
+      "title": "PurchaseValueRecord",
+      "description": "Company-wise purchase value record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "company": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "period": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "company", "amount", "year", "month", "period", "createdAt", "updatedAt"]
+    },
+    "OpeningValueRecord": {
+      "title": "OpeningValueRecord",
+      "description": "Monthly opening stock value calculation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 150 },
+        "openingQty": { "type": "number" },
+        "bills": { "type": "array" },
+        "totalBillQty": { "type": "number" },
+        "totalBillValue": { "type": "number" },
+        "averageRate": { "type": "number" },
+        "totalOpeningQty": { "type": "number" },
+        "totalOpeningValue": { "type": "number" },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "period": { "type": "string", "maxLength": 10 },
+        "savedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "openingQty", "bills", "totalBillQty", "totalBillValue", "averageRate", "totalOpeningQty", "totalOpeningValue", "year", "month", "period", "savedAt", "createdAt", "updatedAt"]
+    },
+    "ClosingValueRecord": {
+      "title": "ClosingValueRecord",
+      "description": "Monthly closing stock value calculation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchId": { "type": "number" },
+        "date": { "type": "string", "maxLength": 20 },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "period": { "type": "string", "maxLength": 10 },
+        "productName": { "type": "string", "maxLength": 150 },
+        "openingQty": { "type": "number" },
+        "openingRate": { "type": "number" },
+        "openingValue": { "type": "number" },
+        "purchaseBills": { "type": "array" },
+        "purchaseQty": { "type": "number" },
+        "purchaseValue": { "type": "number" },
+        "availableQty": { "type": "number" },
+        "totalStockValue": { "type": "number" },
+        "averageRate": { "type": "number" },
+        "closingQty": { "type": "number" },
+        "closingValue": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "batchId", "date", "year", "month", "period", "productName", "openingQty", "openingRate", "openingValue", "purchaseBills", "purchaseQty", "purchaseValue", "availableQty", "totalStockValue", "averageRate", "closingQty", "closingValue", "createdAt", "updatedAt"]
+    },
+    "NetProfitRecord": {
+      "title": "NetProfitRecord",
+      "description": "Monthly net profit record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "period": { "type": "string", "maxLength": 10 },
+        "year": { "type": "number" },
+        "month": { "type": "string", "maxLength": 20 },
+        "sales": { "type": "number" },
+        "opening": { "type": "number" },
+        "purchase": { "type": "number" },
+        "closing": { "type": "number" },
+        "expense": { "type": "number" },
+        "net": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "period", "year", "month", "sales", "opening", "purchase", "closing", "expense", "net", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Root workspace document for an authenticated user."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Private PII document for the user."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "User's private product catalog."
+    },
+    "/users/{userId}/openingStock/{recordId}": {
+      "schema": { "$ref": "#/entities/StockCountRecord" },
+      "description": "User's monthly opening stock counts."
+    },
+    "/users/{userId}/purchaseStock/{recordId}": {
+      "schema": { "$ref": "#/entities/StockPurchaseRecord" },
+      "description": "User's monthly stock purchases."
+    },
+    "/users/{userId}/closingStock/{recordId}": {
+      "schema": { "$ref": "#/entities/StockCountRecord" },
+      "description": "User's monthly closing stock counts."
+    },
+    "/users/{userId}/expenses/{recordId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "User's monthly daily expense records."
+    },
+    "/users/{userId}/sales/{recordId}": {
+      "schema": { "$ref": "#/entities/SalesRecord" },
+      "description": "User's monthly daily sales records."
+    },
+    "/users/{userId}/purchaseValues/{recordId}": {
+      "schema": { "$ref": "#/entities/PurchaseValueRecord" },
+      "description": "User's monthly company-wise purchase value records."
+    },
+    "/users/{userId}/openingValueProducts/{recordId}": {
+      "schema": { "$ref": "#/entities/OpeningValueRecord" },
+      "description": "User's monthly opening value calculation records."
+    },
+    "/users/{userId}/closingValueRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/ClosingValueRecord" },
+      "description": "User's monthly closing value calculation records."
+    },
+    "/users/{userId}/profitHistory/{recordId}": {
+      "schema": { "$ref": "#/entities/NetProfitRecord" },
+      "description": "User's monthly net profit records."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Business Management",
+  "description": "Installable PWA for managing products, monthly inventory stock, financial expenses, sales, opening/closing values, and net profit per Google account.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

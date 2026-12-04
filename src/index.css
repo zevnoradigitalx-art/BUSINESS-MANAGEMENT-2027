@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #0b1120;
+    color: #edf2ff;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Monthly Religious & Seasonal Themes */
+.bm-theme-shell {
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.bm-theme-shell[data-festival-theme="muslim_eid"] {
+  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.12), transparent 45%),
+    #071713;
+}
+.bm-theme-shell[data-festival-theme="muslim_eid"] header,
+.bm-theme-shell[data-festival-theme="muslim_eid"] aside {
+  background-color: rgba(8, 28, 22, 0.92);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.bm-theme-shell[data-festival-theme="muslim_bakrid"] {
+  background: radial-gradient(circle at top right, rgba(234, 179, 8, 0.16), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(5, 150, 105, 0.18), transparent 45%),
+    #071a14;
+}
+.bm-theme-shell[data-festival-theme="muslim_bakrid"] header,
+.bm-theme-shell[data-festival-theme="muslim_bakrid"] aside {
+  background-color: rgba(9, 31, 24, 0.92);
+  border-color: rgba(234, 179, 8, 0.28);
+}
+
+.bm-theme-shell[data-festival-theme="muslim_muharram"] {
+  background: radial-gradient(circle at top right, rgba(20, 184, 166, 0.14), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(148, 163, 184, 0.12), transparent 45%),
+    #091418;
+}
+.bm-theme-shell[data-festival-theme="muslim_muharram"] header,
+.bm-theme-shell[data-festival-theme="muslim_muharram"] aside {
+  background-color: rgba(11, 25, 30, 0.92);
+  border-color: rgba(45, 212, 191, 0.26);
+}
+
+.bm-theme-shell[data-festival-theme="muslim_ramadan"] {
+  background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(13, 148, 136, 0.16), transparent 45%),
+    #08171a;
+}
+.bm-theme-shell[data-festival-theme="muslim_ramadan"] header,
+.bm-theme-shell[data-festival-theme="muslim_ramadan"] aside {
+  background-color: rgba(10, 29, 32, 0.92);
+  border-color: rgba(20, 184, 166, 0.26);
+}
+
+.bm-theme-shell[data-festival-theme="christian_christmas"],
+.bm-theme-shell[data-festival-theme="christian_easter"] {
+  background: radial-gradient(circle at top, rgba(125, 211, 252, 0.18), transparent 50%),
+    radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.14), transparent 45%),
+    #071426;
+}
+.bm-theme-shell[data-festival-theme="christian_christmas"] header,
+.bm-theme-shell[data-festival-theme="christian_christmas"] aside,
+.bm-theme-shell[data-festival-theme="christian_easter"] header,
+.bm-theme-shell[data-festival-theme="christian_easter"] aside {
+  background-color: rgba(10, 26, 48, 0.92);
+  border-color: rgba(125, 211, 252, 0.3);
+}
+
+.bm-theme-shell[data-festival-theme="hindu_durgapuja"] {
+  background: radial-gradient(circle at top right, rgba(244, 63, 94, 0.18), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.14), transparent 45%),
+    #190b16;
+}
+.bm-theme-shell[data-festival-theme="hindu_durgapuja"] header,
+.bm-theme-shell[data-festival-theme="hindu_durgapuja"] aside {
+  background-color: rgba(34, 14, 29, 0.92);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+.bm-theme-shell[data-festival-theme="hindu_diwali"] {
+  background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.2), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.14), transparent 45%),
+    #140f24;
+}
+.bm-theme-shell[data-festival-theme="hindu_diwali"] header,
+.bm-theme-shell[data-festival-theme="hindu_diwali"] aside {
+  background-color: rgba(26, 20, 44, 0.92);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.bm-theme-shell[data-festival-theme="hindu_holi"] {
+  background: radial-gradient(circle at top right, rgba(217, 70, 239, 0.18), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.14), transparent 45%),
+    #170d24;
+}
+.bm-theme-shell[data-festival-theme="hindu_holi"] header,
+.bm-theme-shell[data-festival-theme="hindu_holi"] aside {
+  background-color: rgba(30, 16, 46, 0.92);
+  border-color: rgba(217, 70, 239, 0.3);
+}
+
+.bm-theme-shell[data-festival-theme="hindu_janmashtami"] {
+  background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(234, 179, 8, 0.14), transparent 45%),
+    #0b132b;
+}
+.bm-theme-shell[data-festival-theme="hindu_janmashtami"] header,
+.bm-theme-shell[data-festival-theme="hindu_janmashtami"] aside {
+  background-color: rgba(15, 24, 54, 0.92);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.bm-theme-shell[data-festival-theme="festive_boishakh"] {
+  background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.16), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.14), transparent 45%),
+    #1b0e12;
+}
+.bm-theme-shell[data-festival-theme="festive_boishakh"] header,
+.bm-theme-shell[data-festival-theme="festive_boishakh"] aside {
+  background-color: rgba(34, 17, 22, 0.92);
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.bm-theme-shell[data-festival-theme="buddhist_vesak"] {
+  background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.16), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(234, 179, 8, 0.14), transparent 45%),
+    #19120b;
+}
+.bm-theme-shell[data-festival-theme="buddhist_vesak"] header,
+.bm-theme-shell[data-festival-theme="buddhist_vesak"] aside {
+  background-color: rgba(33, 24, 15, 0.92);
+  border-color: rgba(249, 115, 22, 0.28);
+}

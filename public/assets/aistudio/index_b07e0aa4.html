@@ -1,0 +1,2511 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- =====================================================
+         PART 01 : DOCUMENT SETUP
+    ====================================================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Business Manager</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     PART 02 : HOME SCREEN
+====================================================== -->
+
+<div id="homeScreen" class="home-center-wrapper">
+
+    <div class="home-stack">
+
+        <div class="stack-card card-product" onclick="enterModule('product')">
+            <h2>Product</h2>
+        </div>
+
+        <div class="stack-card card-stock" onclick="enterModule('stock')">
+            <h2>Stock</h2>
+        </div>
+
+        <div class="stack-card card-money" onclick="enterModule('money')">
+            <h2>Money</h2>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     PART 03 : MAIN WORKSPACE
+====================================================== -->
+
+<div id="workspaceScreen" class="app-layout" style="display:none;">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2 id="moduleTitle">MODULE</h2>
+        </div>
+
+        <ul id="sidebarMenuList" class="sidebar-menu"></ul>
+
+        <div class="sidebar-footer">
+
+            <button class="back-home-btn" onclick="goHome()">
+                Back to Home
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+    <!-- =================================================
+         PART 04 : PRODUCT MODULE
+    ================================================== -->
+
+    <div id="moduleProduct" class="module-container" style="display:none;">
+
+        <!-- PRODUCT DASHBOARD -->
+
+        <div id="prodViewDashboard" class="sub-view active">
+
+            <div class="dashboard-grid">
+
+                <div class="box-card">
+
+                    <h3>Summary</h3>
+
+                    <div class="stat-item">
+                        <span>Total Products</span>
+                        <h4 id="totalProductsCount">0</h4>
+                    </div>
+
+                    <div class="stat-item" style="border-left-color:var(--accent-stock);">
+                        <span>Total Categories</span>
+                        <h4 id="totalCategoriesCount">0</h4>
+                    </div>
+
+                    <div class="stat-item" style="border-left-color:var(--accent-money);">
+                        <span>Total Companies</span>
+                        <h4 id="totalCompaniesCount">0</h4>
+                    </div>
+
+                </div>
+
+
+                <div class="box-card">
+
+                    <h3>Category Analysis Chart</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="productChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    
+<!-- =================================================
+     EXCEL PRODUCT IMPORT SYSTEM
+================================================== -->
+
+<div class="box-card excel-import-card">
+
+    <h3>Excel Product Import</h3>
+
+    <p class="excel-description">
+        Upload your Excel file to automatically add or update products.
+    </p>
+
+    <div class="excel-upload-area">
+
+        <div class="excel-icon">📊</div>
+
+        <h4>Upload Product Excel File</h4>
+
+        <p>Supported formats: .xlsx, .xls, .csv</p>
+
+        <input
+            type="file"
+            id="productExcelFile"
+            accept=".xlsx,.xls,.csv"
+            onchange="handleProductExcel(event)"
+            hidden
+        >
+
+        <button
+            type="button"
+            class="btn btn-save"
+            onclick="document.getElementById('productExcelFile').click()">
+            Choose Excel File
+        </button>
+
+    </div>
+
+    <div id="excelFileName" class="excel-file-name"></div>
+
+    <div id="excelImportPreview" style="display:none;">
+
+        <div class="excel-summary">
+
+            <div>
+                <span>Total Rows</span>
+                <strong id="excelTotalRows">0</strong>
+            </div>
+
+            <div>
+                <span>New Products</span>
+                <strong id="excelNewRows">0</strong>
+            </div>
+
+            <div>
+                <span>Duplicates</span>
+                <strong id="excelDuplicateRows">0</strong>
+            </div>
+
+            <div>
+                <span>Errors</span>
+                <strong id="excelErrorRows">0</strong>
+            </div>
+
+        </div>
+
+        <h4>Product Import Preview</h4>
+
+        <p class="excel-warning">
+            Duplicate products will not be changed automatically.
+            Select Update or Skip for each duplicate.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="excel-preview-table">
+
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Company</th>
+                        <th>Product Name</th>
+                        <th>Unit</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="excelPreviewBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="btn-group excel-actions">
+
+            <button
+                type="button"
+                class="btn btn-save"
+                onclick="importExcelProducts()">
+                Import Products
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-cancel"
+                onclick="cancelProductExcel()">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="excelImportReport" style="display:none;"></div>
+
+</div>
+
+
+        <!-- PRODUCT REGISTRY -->
+
+        <div id="prodViewList" class="sub-view">
+
+            <div class="box-card" style="margin-bottom:20px;">
+
+                <h3 id="productFormTitle">Add Product</h3>
+
+                <input type="hidden" id="editProductId">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" id="prodCategory" placeholder="Category name">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <input type="text" id="prodCompany" placeholder="Company name">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="prodName" placeholder="Product name">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Unit</label>
+
+                        <select id="prodUnit">
+                          <option value="Box">Box</option>
+                            <option value="Packet">Packet</option>
+                            <option value="Pcs">Pcs</option>
+                            <option value="Kg">Kg</option>
+                            <option value="Litre">Litre</option>
+                            <option value="Bag">Bag</option>
+                            <option value="Dozon">Dozon</option>
+                            <option value="Set">Set</option>
+                            <option value="Tin">Tin</option>
+                            <option value="Chain">Chain</option>
+                            
+                            
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="btn-group">
+
+                    <button class="btn btn-save" onclick="saveProduct()">
+                        Save
+                    </button>
+
+                    <button class="btn btn-cancel" onclick="resetProductForm()">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCT TABLE -->
+
+            <div class="box-card">
+
+                <h3>Product Registry</h3>
+
+                <input
+                    type="text"
+                    id="searchProduct"
+                    class="search-bar"
+                    onkeyup="renderProductTable()"
+                    placeholder="Search products..."
+                >
+
+                <div class="table-responsive">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Company</th>
+                                <th>Product Name</th>
+                                <th>Unit</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+<!-- =================================================
+     PART 05 : PREMIUM STOCK MODULE
+================================================== -->
+
+<div id="moduleStock" class="module-container" style="display:none;">
+
+    <!-- STOCK PERIOD -->
+
+    <div class="master-period-bar">
+
+        <div class="period-controls">
+
+            <div class="period-field">
+                <label>Year</label>
+                <select id="masterYear">
+                    <option value="2027">2027</option>
+                    <option value="2026" selected>2026</option>
+                    <option value="2025">2025</option>
+                </select>
+            </div>
+
+            <div class="period-field">
+                <label>Month</label>
+                <select id="masterMonth">
+                    <option>January</option>
+                    <option>February</option>
+                    <option>March</option>
+                    <option>April</option>
+                    <option>May</option>
+                    <option>June</option>
+                    <option>July</option>
+                    <option>August</option>
+                    <option>September</option>
+                    <option>October</option>
+                    <option>November</option>
+                    <option>December</option>
+                </select>
+            </div>
+
+            <button class="btn btn-enter" onclick="applyMasterPeriod()">
+                Enter
+            </button>
+
+        </div>
+
+        <div class="active-period-badge">
+            Active Period:
+            <strong id="activePeriodDisplay">November 2026</strong>
+        </div>
+
+    </div>
+
+
+    <!-- STOCK DASHBOARD -->
+
+    <div id="stockViewDashboard" class="sub-view active">
+
+        <div class="stock-report-toolbar">
+
+            <div>
+                <h3>Stock Management Dashboard</h3>
+                <p>Monthly inventory overview and stock reports</p>
+            </div>
+
+            <button class="btn btn-save"
+                onclick="openStockExportCenter()">
+                📊 Export Stock Report
+            </button>
+
+        </div>
+
+        <div class="box-card">
+
+            <h3>
+                Monthly Stock Dashboard
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Opening</th>
+                            <th>Purchase</th>
+                            <th>Closing</th>
+                            <th>Out of Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockDashboardTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- OPENING STOCK -->
+
+    <div id="stockViewOpening" class="sub-view">
+
+        <div class="box-card" style="margin-bottom:20px;">
+
+            <h3>Add Opening Stock
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Choose Product</label>
+                    <select id="opProductSelect"
+                        onchange="updateUnitLabel('op')"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Quantity (<span id="opUnitLabel">Pcs</span>)</label>
+                    <input type="number" id="opQty"
+                        placeholder="Enter quantity">
+                </div>
+
+            </div>
+
+            <button class="btn btn-save" onclick="saveOpeningStock()">
+                Save Opening Stock
+            </button>
+
+        </div>
+
+        <div class="box-card">
+
+            <h3>Opening Stock List
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="openingTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PURCHASE STOCK -->
+
+    <div id="stockViewPurchase" class="sub-view">
+
+        <div class="box-card" style="margin-bottom:20px;">
+
+            <h3>Add Purchase Stock
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Purchase Date</label>
+                    <input type="date" id="purDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Choose Product</label>
+                    <select id="purProductSelect"
+                        onchange="updateUnitLabel('pur')"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Purchase Rate (₹)</label>
+                    <input type="number" id="purRate"
+                        placeholder="Rate per unit">
+                </div>
+
+                <div class="form-group">
+                    <label>Quantity (<span id="purUnitLabel">Pcs</span>)</label>
+                    <input type="number" id="purQty"
+                        placeholder="Enter quantity">
+                </div>
+
+            </div>
+
+            <button class="btn btn-save" onclick="savePurchaseStock()">
+                Save Purchase
+            </button>
+
+        </div>
+
+        <div class="box-card">
+
+            <h3>Purchase List
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Rate</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="purchaseTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CLOSING STOCK -->
+
+    <div id="stockViewClosing" class="sub-view">
+
+        <div class="box-card" style="margin-bottom:20px;">
+
+            <h3>Add Closing Stock
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Choose Product</label>
+                    <select id="clsProductSelect"
+                        onchange="updateUnitLabel('cls')"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Quantity (<span id="clsUnitLabel">Pcs</span>)</label>
+                    <input type="number" id="clsQty"
+                        placeholder="Enter quantity">
+                </div>
+
+            </div>
+
+            <button class="btn btn-save" onclick="saveClosingStock()">
+                Save Closing Stock
+            </button>
+
+        </div>
+
+        <div class="box-card">
+
+            <h3>Closing Stock List
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="closingTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- OUT OF STOCK -->
+
+    <div id="stockViewOut" class="sub-view">
+
+        <div class="box-card">
+
+            <h3>Out of Stock Report
+                (<span class="period-text">November 2026</span>)
+            </h3>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Opening</th>
+                            <th>Purchase</th>
+                            <th>Closing</th>
+                            <th>Out of Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="outOfStockTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- STOCK EXPORT CENTER -->
+
+    <div id="stockExportModal" class="stock-export-modal"
+        style="display:none;">
+
+        <div class="stock-export-panel">
+
+            <div class="stock-export-header">
+                <div>
+                    <h2>Stock Export Center</h2>
+                    <p>Professional Excel Inventory Report</p>
+                </div>
+
+                <button type="button"
+                    class="stock-export-close"
+                    onclick="closeStockExportCenter()">×</button>
+            </div>
+
+            <div class="stock-export-content">
+
+                <div class="stock-export-info">
+                    <strong>Choose Report Period</strong>
+                    <p>Select a month, year or export all available records.</p>
+                </div>
+
+                <div class="stock-export-grid">
+
+                    <div class="form-group">
+                        <label>Report Type</label>
+                        <select id="stockExportMode">
+                            <option value="month">Monthly Report</option>
+                            <option value="year">Yearly Report</option>
+                            <option value="all">All Records</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Year</label>
+                        <select id="stockExportYear"></select>
+                    </div>
+
+                    <div class="form-group" id="stockExportMonthGroup">
+                        <label>Month</label>
+                        <select id="stockExportMonth">
+                            <option>January</option>
+                            <option>February</option>
+                            <option>March</option>
+                            <option>April</option>
+                            <option>May</option>
+                            <option>June</option>
+                            <option>July</option>
+                            <option>August</option>
+                            <option>September</option>
+                            <option>October</option>
+                            <option>November</option>
+                            <option>December</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="stock-export-preview" id="stockExportPreview">
+                    <span>Selected Report</span>
+                    <strong id="stockExportPeriodText">November 2026</strong>
+                </div>
+
+                <button type="button"
+                    class="btn btn-save stock-export-download"
+                    onclick="exportStockExcel()">
+                    ↓ Download Stock Excel Report
+                </button>
+
+                <p class="stock-export-note">
+                    Your original LocalStorage records will remain unchanged.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+    <!-- =================================================
+         PART 06 : MONEY MODULE HEADER & PERIOD
+    ================================================== -->
+
+    <div id="moduleMoney" class="module" style="display:none;">
+
+        <div class="module-header">
+
+            <div>
+                <h1>Money Management</h1>
+                <p>Manage monthly expenses, sales, purchases and net profit.</p>
+            </div>
+
+        </div>
+
+
+        <!-- MONEY PERIOD -->
+
+        <div class="period-selector">
+
+            <div class="form-group">
+
+                <label for="moneyMonth">Select Month</label>
+
+                <select id="moneyMonth">
+                    <option value="0">January</option>
+                    <option value="1">February</option>
+                    <option value="2">March</option>
+                    <option value="3">April</option>
+                    <option value="4">May</option>
+                    <option value="5">June</option>
+                    <option value="6">July</option>
+                    <option value="7">August</option>
+                    <option value="8">September</option>
+                    <option value="9">October</option>
+                    <option value="10" selected>November</option>
+                    <option value="11">December</option>
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="moneyYear">Select Year</label>
+
+                <input type="number" id="moneyYear" value="2026">
+
+            </div>
+
+
+            <button type="button" onclick="applyMoneyPeriod()">
+                Apply Period
+            </button>
+
+            <div id="moneyActivePeriodDisplay">November 2026</div>
+
+        </div>
+
+
+        <!-- =================================================
+             PART 07 : MONEY DASHBOARD
+        ================================================== -->
+
+        <div class="money-content">
+
+            <section class="money-section active" id="moneyDashboard">
+
+                <div class="section-heading">
+                    <h2>Money Dashboard</h2>
+                    <p>Monthly financial overview</p>
+                </div>
+
+
+                <div class="dashboard-grid">
+
+                    <div class="dashboard-card">
+                        <h3>Total Expense</h3>
+                        <h2 id="dashExpVal">₹0.00</h2>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Total Sales</h3>
+                        <h2 id="dashSalesVal">₹0.00</h2>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Opening Value</h3>
+                        <h2 id="dashOpVal">Coming Soon</h2>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Purchase Value</h3>
+                        <h2 id="dashPurVal">₹0.00</h2>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Closing Value</h3>
+                        <h2 id="dashClsVal">Coming Soon</h2>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Net Profit</h3>
+                        <h2 id="dashNetProfitVal">₹0.00</h2>
+                        <p id="dashProfitSub">Monthly profit</p>
+                    </div>
+
+                </div>
+
+<!-- =================================================
+     MONEY EXCEL EXPORT CENTER
+     MUST STAY ABOVE MONEY CHART
+================================================== -->
+
+<div class="money-export-panel" id="moneyExportPanel">
+
+    <div class="money-export-heading">
+        <div>
+            <span class="money-export-kicker">BUSINESS REPORT CENTER</span>
+            <h2>Money Excel Export</h2>
+            <p>Export your selected monthly business report.</p>
+        </div>
+
+        <div class="money-export-icon">XLS</div>
+    </div>
+
+    <div class="money-export-period">
+        <div>
+            <span>Selected Reporting Period</span>
+            <h3 id="moneyExportPeriod">November 2026</h3>
+        </div>
+
+        <div class="money-export-period-badge">
+            <span class="money-export-dot"></span>
+            MONTHLY REPORT
+        </div>
+    </div>
+
+    <div class="money-export-info">
+        <div class="money-export-info-card">
+            <span>Report Type</span>
+            <strong>Monthly Money Report</strong>
+        </div>
+
+        <div class="money-export-info-card">
+            <span>Included Sheets</span>
+            <strong>Dashboard + Detailed Reports</strong>
+        </div>
+    </div>
+
+    <div class="money-export-action">
+        <div>
+            <strong>Download Excel Workbook</strong>
+            <p>Designed dashboard, analysis and all monthly records.</p>
+        </div>
+
+        <button
+            type="button"
+            id="moneyExcelExportBtn"
+            onclick="exportMoneyExcel()">
+            <span>↓</span> Export Excel
+        </button>
+    </div>
+
+    <p id="moneyExportStatus" class="money-export-status">
+        Ready to export selected month.
+    </p>
+
+</div>
+
+<style>
+.money-export-panel {
+    width: 100%;
+    margin: 0 0 22px;
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(135deg,#111c35,#172b46);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: 0 12px 30px rgba(15,23,42,.13);
+}
+
+.money-export-heading,
+.money-export-period,
+.money-export-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.money-export-kicker {
+    color: #80d8d0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.money-export-heading h2 {
+    margin: 7px 0 4px;
+    font-size: 23px;
+    color: #fff;
+}
+
+.money-export-heading p,
+.money-export-action p {
+    margin: 0;
+    color: #b8c5d8;
+    font-size: 13px;
+}
+
+.money-export-icon {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: #167c70;
+    color: #fff;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.money-export-period {
+    margin-top: 22px;
+    padding: 15px 17px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 13px;
+    background: rgba(255,255,255,.06);
+}
+
+.money-export-period span {
+    color: #b8c5d8;
+    font-size: 12px;
+}
+
+.money-export-period h3 {
+    margin: 5px 0 0;
+    color: #fff;
+    font-size: 19px;
+}
+
+.money-export-period-badge {
+    color: #80d8d0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.money-export-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: #55d6a5;
+}
+
+.money-export-info {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+    margin: 13px 0;
+}
+
+.money-export-info-card {
+    padding: 13px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.055);
+}
+
+.money-export-info-card span {
+    display: block;
+    color: #b8c5d8;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.money-export-info-card strong {
+    color: #fff;
+    font-size: 13px;
+}
+
+.money-export-action {
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.money-export-action strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #fff;
+}
+
+#moneyExcelExportBtn {
+    border: 0;
+    border-radius: 11px;
+    padding: 13px 20px;
+    background: linear-gradient(135deg,#16a085,#0d8b78);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 15px rgba(22,160,133,.25);
+}
+
+#moneyExcelExportBtn:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.money-export-status {
+    margin: 12px 0 0;
+    color: #aebfd3;
+    font-size: 11px;
+}
+
+@media(max-width:600px) {
+    .money-export-panel {
+        padding: 16px;
+    }
+
+    .money-export-heading h2 {
+        font-size: 19px;
+    }
+
+    .money-export-info {
+        grid-template-columns: 1fr;
+    }
+
+    .money-export-action {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #moneyExcelExportBtn {
+        width: 100%;
+    }
+}
+</style>
+
+
+                <div class="chart-card">
+
+                    <h3>Monthly Money Overview</h3>
+
+                    <canvas id="moneyChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 PART 08 : EXPENSE MODULE
+            ================================================== -->
+
+            <section class="money-section" id="moneyExpense">
+
+                <div class="section-heading">
+                    <h2>Expense Management</h2>
+                    <p>Record daily expenses for the selected month.</p>
+                </div>
+
+
+                <div class="summary-card">
+                    <h3>Total Expense</h3>
+                    <h1 id="totalExpenseValue">₹0.00</h1>
+                </div>
+
+
+                <div class="table-card">
+
+                    <div class="table-header">
+
+                        <h3>Daily Expense List</h3>
+
+                        <button type="button" onclick="addExpenseRow()">
+                            + Add List
+                        </button>
+
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Date</th>
+                                    <th>Amount (₹)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="expenseDailyList">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 PART 09 : SALES MODULE
+            ================================================== -->
+
+            <section class="money-section" id="moneySales">
+
+                <div class="section-heading">
+                    <h2>Sales Management</h2>
+                    <p>Record daily wholesale and retail sales.</p>
+                </div>
+
+
+                <div class="summary-card">
+                    <h3>Total Sales</h3>
+                    <h1 id="totalSalesValue">₹0.00</h1>
+                </div>
+
+
+                <div class="table-card">
+
+                    <div class="table-header">
+
+                        <h3>Daily Sales List</h3>
+
+                        <button type="button" onclick="addSalesRow()">
+                            + Add List
+                        </button>
+
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Date</th>
+                                    <th>Wholesale Sales (₹)</th>
+                                    <th>Retail Sales (₹)</th>
+                                    <th>Total (₹)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="salesDailyList">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+
+<!-- =================================================
+     PART 10 : OPENING VALUE MODULE
+================================================== -->
+
+<section class="money-section" id="moneyOpening">
+
+    <div class="section-heading">
+        <h2>Opening Value</h2>
+        <p>Manage opening stock and purchase bill values.</p>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <span>Total Opening Value</span>
+            <h2 id="totalOpeningValue">₹0.00</h2>
+            <small>All products opening value</small>
+        </div>
+
+        <div class="summary-card">
+            <span>Total Opening Products</span>
+            <h2 id="totalOpeningProducts">0</h2>
+            <small>Saved products</small>
+        </div>
+
+        <div class="summary-card">
+            <span>Total Opening Stock</span>
+            <h2 id="totalOpeningStock">0</h2>
+            <small>Total opening quantity</small>
+        </div>
+
+    </div>
+
+    <!-- FOUR STEPS -->
+
+    <div class="stepper">
+
+        <div class="step-tab active" data-step-tab="1">
+            <b>1</b>Opening Stock
+        </div>
+
+        <div class="step-tab" data-step-tab="2">
+            <b>2</b>Purchase Stock
+        </div>
+
+        <div class="step-tab" data-step-tab="3">
+            <b>3</b>Opening Summary
+        </div>
+
+        <div class="step-tab" data-step-tab="4">
+            <b>4</b>Final Opening
+        </div>
+
+    </div>
+
+    <!-- STEP 1 -->
+
+    <div class="form-card step-panel active" id="openingStep1">
+
+        <div class="table-header">
+
+            <div>
+                <h3>Step 1 - Opening Stock</h3>
+                <p>Enter product name, opening stock quantity and first bill details.</p>
+            </div>
+
+            <button type="button" class="btn btn-primary"
+                onclick="addOpeningProductRow()">
+                + Add Product
+            </button>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Opening Qty</th>
+                        <th>Bill Qty</th>
+                        <th>Bill Rate (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="openingProductInputContainer"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="button" class="btn btn-secondary"
+                onclick="cancelOpeningForm()">
+                Cancel
+            </button>
+
+            <button type="button" class="btn btn-primary"
+                onclick="nextOpeningPage(2)">
+                Next →
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- STEP 2 -->
+
+    <div class="form-card step-panel" id="openingStep2">
+
+        <div class="table-header">
+
+            <div>
+                <h3>Step 2 - Purchase Stock</h3>
+                <p>Add multiple purchase bills for each product separately.</p>
+            </div>
+
+            <span class="count-pill" id="purchaseProductCount">
+                0 Products
+            </span>
+
+        </div>
+
+        <div class="notice">
+            প্রতিটি Product-এর জন্য Add Bill চাপলে অতিরিক্ত Bill যোগ হবে।
+            Step 1-এর Bill 1 আগে থেকেই থাকবে।
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Product / Bill</th>
+                        <th>Purchase Qty</th>
+                        <th>Purchase Rate (₹)</th>
+                        <th>Purchase Value (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="openingPurchaseBillBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="grand-total">
+            <span id="allPurchaseQty">Total Purchase Qty: 0</span>
+            <span id="allPurchaseValue">Total Purchase Value: ₹0.00</span>
+        </div>
+
+        <div class="form-actions">
+
+            <button type="button" class="btn btn-secondary"
+                onclick="showOpeningStep(1)">
+                ← Back
+            </button>
+
+            <button type="button" class="btn btn-primary"
+                onclick="nextOpeningPage(3)">
+                Next →
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- STEP 3 -->
+
+    <div class="form-card step-panel" id="openingStep3">
+
+        <div class="table-header">
+
+            <div>
+                <h3>Step 3 - Opening Summary</h3>
+                <p>Check each product's total quantity, average rate and opening value.</p>
+            </div>
+
+            <span class="count-pill" id="summaryProductCount">
+                0 Products
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Opening Stock</th>
+                        <th>Bill Qty</th>
+                        <th>Opening Total Qty</th>
+                        <th>Total Bill Value</th>
+                        <th>Average Rate</th>
+                        <th>Total Opening Value</th>
+                    </tr>
+                </thead>
+
+                <tbody id="openingSummaryBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="grand-total">
+            <span id="summaryGrandQty">Grand Total Qty: 0</span>
+            <span id="summaryGrandValue">Grand Total Opening Value: ₹0.00</span>
+        </div>
+
+        <div class="form-actions">
+
+            <button type="button" class="btn btn-secondary"
+                onclick="showOpeningStep(2)">
+                ← Back
+            </button>
+
+            <button type="button" class="btn btn-primary"
+                onclick="nextOpeningPage(4)">
+                Next →
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- STEP 4 -->
+
+    <div class="form-card step-panel" id="openingStep4">
+
+        <div class="table-header">
+
+            <div>
+                <h3>Step 4 - Final Opening</h3>
+                <p>Review the final opening stock value and save your records.</p>
+            </div>
+
+            <span class="count-pill">Final Review</span>
+
+        </div>
+
+        <div id="openingFinalReview"></div>
+
+        <div class="grand-total">
+            <span id="finalGrandQty">Final Stock Qty: 0</span>
+            <span id="finalGrandValue">Final Opening Value: ₹0.00</span>
+        </div>
+
+        <div class="status-message" id="openingSaveMessage"></div>
+
+        <div class="form-actions">
+
+            <button type="button" class="btn btn-secondary"
+                onclick="showOpeningStep(3)">
+                ← Back
+            </button>
+
+            <button type="button" class="btn btn-primary"
+                onclick="saveOpeningProduct()">
+                Save Opening Value
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- SAVED RECORDS -->
+
+    <div class="table-card">
+
+        <div class="table-header">
+
+            <div>
+                <h3>Opening Value Records</h3>
+                <p>All saved opening product records.</p>
+            </div>
+
+            <span class="count-pill" id="openingEntryCount">
+                0 Entries
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Product Name</th>
+                        <th>Opening Stock</th>
+                        <th>Total Bill Qty</th>
+                        <th>Average Rate</th>
+                        <th>Total Opening Value</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="openingProductTableBody">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            No opening products saved yet.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+            <!-- =================================================
+                 PART 11 : PURCHASE VALUE MODULE
+            ================================================== -->
+
+            <section class="money-section" id="moneyPurchase">
+
+                <div class="section-heading">
+                    <h2>Purchase Value</h2>
+                    <p>Manage company-wise purchase value for the selected month.</p>
+                </div>
+
+
+                <div class="summary-card">
+
+                    <h3>Total Purchase Value</h3>
+
+                    <h1 id="sumTotalPurVal">₹0.00</h1>
+
+                </div>
+
+
+                <div class="table-card">
+
+                    <div class="table-header">
+
+                        <h3>Purchase Value List</h3>
+
+                        <button type="button" onclick="addPurchaseValueRow()">
+                            + Add List
+                        </button>
+
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>Date</th>
+                                    <th>Company Name</th>
+                                    <th>Total Amount (₹)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+
+                            <tbody id="purchaseValueList">
+
+                                <tr class="purchase-value-row" data-row="1">
+
+                                    <td>1</td>
+
+                                    <td>
+                                        <input type="date" id="purchaseValueDate1">
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="text"
+                                            id="purchaseValueCompany1"
+                                            placeholder="Company name"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="number"
+                                            id="purchaseValueTotalAmount1"
+                                            placeholder="Enter total amount"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <button type="button" onclick="savePurchaseValueRow(1)">
+                                            Save
+                                        </button>
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 PART 12 : CLOSING VALUE MODULE
+                 COMPLETE 6 STEP SYSTEM
+            ================================================== -->
+
+            <section class="money-section" id="moneyClosing">
+
+                <!-- CLOSING HEADING -->
+
+                <div class="section-heading">
+                    <h2>Closing Value</h2>
+                    <p>Manage opening stock, purchase bills and final closing stock value.</p>
+                </div>
+
+
+                <!-- CLOSING SUMMARY -->
+
+                <div class="summary-cards">
+
+                    <div class="summary-card">
+
+                        <div class="summary-icon">💰</div>
+
+                        <div>
+                            <p>Total Closing Value</p>
+                            <h3 id="closingTotalValue">₹0.00</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <div class="summary-icon">📦</div>
+
+                        <div>
+                            <p>Total Closing Quantity</p>
+                            <h3 id="closingTotalQty">0</h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <div class="summary-icon">🛒</div>
+
+                        <div>
+                            <p>Total Products</p>
+                            <h3 id="closingTotalProducts">0</h3>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STEP INDICATOR -->
+
+                <div class="closing-step-indicator" id="closingStepIndicator">
+
+                    <div class="closing-step active" data-step="1">
+                        <span>1</span>
+                        <p>Opening Stock</p>
+                    </div>
+
+                    <div class="closing-step" data-step="2">
+                        <span>2</span>
+                        <p>Purchase Stock</p>
+                    </div>
+
+                    <div class="closing-step" data-step="3">
+                        <span>3</span>
+                        <p>Available Stock</p>
+                    </div>
+
+                    <div class="closing-step" data-step="4">
+                        <span>4</span>
+                        <p>Average Rate</p>
+                    </div>
+
+                    <div class="closing-step" data-step="5">
+                        <span>5</span>
+                        <p>Closing Entry</p>
+                    </div>
+
+                    <div class="closing-step" data-step="6">
+                        <span>6</span>
+                        <p>Final Closing</p>
+                    </div>
+
+                </div>
+
+
+                <!-- CLOSING STEP 1 : OPENING STOCK -->
+
+                <div class="closing-step-card" id="closingStep1">
+
+                    <div class="table-card">
+
+                        <div class="table-header">
+
+                            <div>
+                                <h3>Step 1 - Opening Stock</h3>
+                                <p>Add product name, opening quantity and opening rate.</p>
+                            </div>
+
+                            <span id="openingClosingCount">0 Products</span>
+
+                        </div>
+
+
+                        <div class="table-responsive">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Opening Qty</th>
+                                        <th>Opening Rate</th>
+                                        <th>Opening Value</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="closingOpeningBody"></tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <div class="closing-step-footer">
+
+                            <button
+                                type="button"
+                                class="closing-add-btn"
+                                id="closingAddOpening"
+                            >
+                                + Add Product
+                            </button>
+
+
+                            <div class="closing-footer-right">
+
+                                <button
+                                    type="button"
+                                    class="closing-cancel-btn"
+                                    id="closingCancel1"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="closing-next-btn"
+                                    id="closingNext1"
+                                >
+                                    Next →
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CLOSING STEP 2 : PURCHASE STOCK -->
+
+                <div class="closing-step-card" id="closingStep2" style="display:none;">
+
+                    <div class="table-card">
+
+                        <div class="table-header">
+
+                            <div>
+                                <h3>Step 2 - Purchase Stock</h3>
+                                <p>Add multiple purchase bills for each product separately.</p>
+                            </div>
+
+                            <span id="purchaseClosingCount">0 Products</span>
+
+                        </div>
+
+
+                        <div class="table-responsive">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Product / Bill</th>
+                                        <th>Purchase Qty</th>
+                                        <th>Purchase Rate</th>
+                                        <th>Purchase Value</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="closingPurchaseBody"></tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <div class="closing-step-footer">
+
+                            <button
+                                type="button"
+                                class="closing-back-btn"
+                                id="closingBack2"
+                            >
+                                ← Back
+                            </button>
+
+
+                            <div class="closing-footer-right">
+
+                                <button
+                                    type="button"
+                                    class="closing-next-btn"
+                                    id="closingNext2"
+                                >
+                                    Next →
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CLOSING STEP 3 : AVAILABLE STOCK -->
+
+                <div class="closing-step-card" id="closingStep3" style="display:none;">
+
+                    <div class="table-card">
+
+                        <div class="table-header">
+
+                            <div>
+                                <h3>Step 3 - Available Stock</h3>
+                                <p>Opening stock and all purchase bills combined.</p>
+                            </div>
+
+                            <span id="availableClosingCount">0 Products</span>
+
+                        </div>
+
+
+                        <div class="table-responsive">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Opening Qty</th>
+                                        <th>Purchase Qty</th>
+                                        <th>Available Qty</th>
+                                        <th>Opening Value</th>
+                                        <th>Purchase Value</th>
+                                        <th>Total Value</th>
+                                    </tr>
+                                </thead>
+
+
+                                <tbody id="closingAvailableBody"></tbody>
+
+
+                                <tfoot>
+
+                                    <tr>
+                                        <th>Total</th>
+
+                                        <th id="availableOpeningQty">0</th>
+
+                                        <th id="availablePurchaseQty">0</th>
+
+                                        <th id="availableTotalQty">0</th>
+
+                                        <th id="availableOpeningValue">₹0.00</th>
+
+                                        <th id="availablePurchaseValue">₹0.00</th>
+
+                                        <th id="availableTotalValue">₹0.00</th>
+                                    </tr>
+
+                                </tfoot>
+
+                            </table>
+
+                        </div>
+
+
+                        <div class="closing-step-footer">
+
+                            <button
+                                type="button"
+                                class="closing-back-btn"
+                                id="closingBack3"
+                            >
+                                ← Back
+                            </button>
+
+
+                            <div class="closing-footer-right">
+
+                                <button
+                                    type="button"
+                                    class="closing-next-btn"
+                                    id="closingNext3"
+                                >
+                                    Next →
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CLOSING STEP 4 : AVERAGE RATE -->
+
+                <div class="closing-step-card" id="closingStep4" style="display:none;">
+
+                    <div class="table-card">
+
+                        <div class="table-header">
+
+                            <div>
+                                <h3>Step 4 - Average Rate</h3>
+                                <p>Calculate the weighted average rate of available stock.</p>
+                            </div>
+
+                            <span id="averageClosingCount">0 Products</span>
+
+                        </div>
+
+
+                        <div class="table-responsive">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Available Qty</th>
+                                        <th>Total Stock Value</th>
+                                        <th>Average Rate</th>
+                                    </tr>
+                                </thead>
+
+
+                                <tbody id="closingAverageBody"></tbody>
+
+
+                                <tfoot>
+
+                                    <tr>
+                                        <th colspan="2">Total Stock Value</th>
+                                        <th id="averageTotalValue">₹0.00</th>
+                                        <th>—</th>
+                                    </tr>
+
+                                </tfoot>
+
+                            </table>
+
+                        </div>
+
+
+                        <div class="closing-step-footer">
+
+                            <button
+                                type="button"
+                                class="closing-back-btn"
+                                id="closingBack4"
+                            >
+                                ← Back
+                            </button>
+
+
+                            <div class="closing-footer-right">
+
+                                <button
+                                    type="button"
+                                    class="closing-next-btn"
+                                    id="closingNext4"
+                                >
+                                    Next →
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CLOSING STEP 5 : CLOSING ENTRY -->
+
+                <div class="closing-step-card" id="closingStep5" style="display:none;">
+
+                    <div class="table-card">
+
+                        <div class="table-header">
+
+                            <div>
+                                <h3>Step 5 - Closing Stock Entry</h3>
+                                <p>Enter the actual remaining quantity of each product.</p>
+                            </div>
+
+                            <span id="closingEntryCount">0 Products</span>
+
+                        </div>
+
+
+                        <div class="table-responsive">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Available Qty</th>
+                                        <th>Average Rate</th>
+                                        <th>Closing Qty</th>
+                                    </tr>
+                                </thead>
+
+
+                                <tbody id="closingEntryBody"></tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <div class="closing-step-footer">
+
+                            <button
+                                type="button"
+                                class="closing-back-btn"
+                                id="closingBack5"
+                            >
+                                ← Back
+                            </button>
+
+
+                            <div class="closing-footer-right">
+
+                                <button
+                                    type="button"
+                                    class="closing-next-btn"
+                                    id="closingNext5"
+                                >
+                                    Next →
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CLOSING STEP 6 : FINAL CLOSING VALUE -->
+
+                <div class="closing-step-card" id="closingStep6" style="display:none;">
+
+                    <div class="table-card">
+
+                        <div class="table-header">
+
+                            <div>
+                                <h3>Step 6 - Final Closing Value</h3>
+                                <p>Review your final closing stock value before saving.</p>
+                            </div>
+
+                            <span id="finalClosingCount">0 Products</span>
+
+                        </div>
+
+
+                        <div class="table-responsive">
+
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Available Qty</th>
+                                        <th>Average Rate</th>
+                                        <th>Closing Qty</th>
+                                        <th>Closing Value</th>
+                                    </tr>
+                                </thead>
+
+
+                                <tbody id="finalClosingValueBody"></tbody>
+
+
+                                <tfoot>
+
+                                    <tr>
+                                        <th colspan="3">Grand Total</th>
+
+                                        <th id="finalClosingQty">0</th>
+
+                                        <th id="finalClosingValue">₹0.00</th>
+                                    </tr>
+
+                                </tfoot>
+
+                            </table>
+
+                        </div>
+
+
+                        <!-- FINAL SUMMARY -->
+
+                        <div class="closing-final-summary">
+
+                            <div class="closing-final-box">
+                                <p>Total Closing Quantity</p>
+                                <h2 id="finalSummaryQty">0</h2>
+                            </div>
+
+                            <div class="closing-final-box">
+                                <p>Final Closing Value</p>
+                                <h2 id="finalSummaryValue">₹0.00</h2>
+                            </div>
+
+                        </div>
+
+
+                        <!-- FINAL BUTTONS -->
+
+                        <div class="closing-step-footer">
+
+                            <button
+                                type="button"
+                                class="closing-back-btn"
+                                id="closingBack6"
+                            >
+                                ← Back
+                            </button>
+
+
+                            <div class="closing-footer-right">
+
+                                <button
+                                    type="button"
+                                    class="closing-save-btn"
+                                    id="closingSaveFinal"
+                                >
+                                    Save Final Closing
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SAVED CLOSING RECORDS -->
+
+                <div class="table-card" id="closingRecordsCard">
+
+                    <div class="table-header">
+
+                        <div>
+                            <h3>Closing Value Records</h3>
+                            <p>All saved closing stock records.</p>
+                        </div>
+
+                        <span id="closingRecordCount">0 Records</span>
+
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Product Name</th>
+                                    <th>Opening Qty</th>
+                                    <th>Purchase Qty</th>
+                                    <th>Available Qty</th>
+                                    <th>Closing Qty</th>
+                                    <th>Average Rate</th>
+                                    <th>Closing Value</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+
+                            <tbody id="closingRecordsBody">
+
+                                <tr>
+                                    <td colspan="8">
+                                        No Closing Value records found.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 PART 13 : NET PROFIT MODULE
+            ================================================== -->
+
+            <section class="money-section" id="moneyNetProfit">
+
+                <div class="section-heading">
+                    <h2>Net Profit Management</h2>
+                    <p>Calculate monthly net profit.</p>
+                </div>
+
+
+                <div class="summary-card">
+
+                    <h3>Monthly Net Profit</h3>
+
+                    <h1 id="totalNetProfitValue">₹0.00</h1>
+
+                </div>
+
+
+                <div class="table-card">
+
+                    <div class="table-header">
+
+                        <h3>Net Profit Calculation</h3>
+
+                        <button type="button" onclick="openNetProfitForm()">
+                            + Add Net Profit
+                        </button>
+
+                    </div>
+
+
+                    <!-- NET PROFIT FORM -->
+
+                    <div id="netProfitForm" class="form-card" style="display:none;">
+
+                        <h3>Net Profit Input Form</h3>
+
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="profitSalesInput">Total Sales (₹)</label>
+                                <input type="number" id="profitSalesInput" placeholder="Enter sales">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profitOpeningInput">Opening Stock (₹)</label>
+                                <input type="number" id="profitOpeningInput" placeholder="Enter opening stock">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profitPurchaseInput">Purchase (₹)</label>
+                                <input type="number" id="profitPurchaseInput" placeholder="Enter purchase">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profitClosingInput">Closing Stock (₹)</label>
+                                <input type="number" id="profitClosingInput" placeholder="Enter closing stock">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profitExpenseInput">Total Expense (₹)</label>
+                                <input type="number" id="profitExpenseInput" placeholder="Enter expense">
+                            </div>
+
+                        </div>
+
+
+                        <!-- PROFIT FORMULA -->
+
+                        <div class="formula-box">
+
+                            <h4>Net Profit Formula</h4>
+
+                            <p>
+                                Sales - Opening Stock + Purchase - Closing Stock - Expense
+                            </p>
+
+                        </div>
+
+
+                        <!-- PROFIT ACTIONS -->
+
+                        <div class="form-actions">
+
+                            <button type="button" onclick="calculateNetProfit()">
+                                Calculate
+                            </button>
+
+                            <button type="button" onclick="saveNetProfit()">
+                                Save Net Profit
+                            </button>
+
+                        </div>
+
+
+                        <div class="net-profit-result">
+
+                            <h3>Calculated Net Profit</h3>
+
+                            <h2 id="netProfitResult">₹0.00</h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PROFIT HISTORY -->
+
+                    <div class="table-responsive">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Sales</th>
+                                    <th>Opening Stock</th>
+                                    <th>Purchase</th>
+                                    <th>Closing Stock</th>
+                                    <th>Expense</th>
+                                    <th>Net Profit</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+
+                            <tbody id="netProfitHistoryList">
+
+                                <tr>
+                                    <td colspan="7">No net profit records yet.</td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+        </div>
+        <!-- END MONEY CONTENT -->
+
+    </div>
+    <!-- END MONEY MODULE -->
+
+
+    </main>
+
+</div>
+
+
+<!-- =====================================================
+     PART 14 : DYNAMIC EXPENSE & SALES ROWS
+     GENERATE 30 DAYS
+====================================================== -->
+
+<script>
+
+(function () {
+
+    const expenseBody = document.getElementById("expenseDailyList");
+    const salesBody = document.getElementById("salesDailyList");
+
+    for (let day = 1; day <= 30; day++) {
+
+        // EXPENSE ROW
+
+        expenseBody.insertAdjacentHTML("beforeend", `
+            <tr>
+                <td>${day}</td>
+
+                <td>
+                    <input type="date" id="expenseDate${day}">
+                </td>
+
+                <td>
+                    <input type="number" id="expenseAmount${day}" placeholder="Enter amount">
+                </td>
+
+                <td>
+                    <button type="button" onclick="saveExpenseDay(${day})">
+                        Save
+                    </button>
+                </td>
+            </tr>
+        `);
+
+
+        // SALES ROW
+
+        salesBody.insertAdjacentHTML("beforeend", `
+            <tr>
+                <td>${day}</td>
+
+                <td>
+                    <input type="date" id="salesDate${day}">
+                </td>
+
+                <td>
+                    <input type="number" id="salesWholesale${day}" placeholder="Wholesale">
+                </td>
+
+                <td>
+                    <input type="number" id="salesRetail${day}" placeholder="Retail">
+                </td>
+
+                <td id="salesTotal${day}">₹0.00</td>
+
+                <td>
+                    <button type="button" onclick="saveSalesDay(${day})">
+                        Save
+                    </button>
+                </td>
+            </tr>
+        `);
+
+    }
+
+})();
+
+</script>
+
+
+<!-- =====================================================
+     PART 15 : MAIN JAVASCRIPT CONNECTION
+====================================================== -->
+
+<script src="script.js"></script>
+
+
+</body>
+</html>

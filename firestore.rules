@@ -1,0 +1,539 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function workspaceExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidOptStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonNegNum(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isNum(val) {
+      return val is int || val is float;
+    }
+
+    function isValidYear(val) {
+      return (val is int || val is float) && val >= 2000 && val <= 2100;
+    }
+
+    function isValidBills(arr) {
+      return arr is list && arr.size() <= 50 && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // Validation blueprints
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll(['uid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidOptStr(data.displayName, 120)
+        && isValidOptStr(data.email, 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'category', 'company', 'name', 'unit', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'category', 'company', 'name', 'unit', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidStr(data.category, 100)
+        && isValidStr(data.company, 100)
+        && isValidStr(data.name, 150)
+        && isValidStr(data.unit, 30)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStockCount(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'productId', 'qty', 'year', 'month', 'date', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'productId', 'qty', 'year', 'month', 'date', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.productId)
+        && isNonNegNum(data.qty)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && isValidOptStr(data.date, 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStockPurchase(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'productId', 'rate', 'qty', 'total', 'year', 'month', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'date', 'productId', 'rate', 'qty', 'total', 'year', 'month', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidStr(data.date, 20)
+        && isValidId(data.productId)
+        && isNonNegNum(data.rate)
+        && isNonNegNum(data.qty)
+        && isNonNegNum(data.total)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'amount', 'year', 'month', 'period', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'date', 'amount', 'year', 'month', 'period', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidStr(data.date, 20)
+        && isNonNegNum(data.amount)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && isValidStr(data.period, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSale(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'wholesale', 'retail', 'total', 'year', 'month', 'period', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'date', 'wholesale', 'retail', 'total', 'year', 'month', 'period', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidStr(data.date, 20)
+        && isNonNegNum(data.wholesale)
+        && isNonNegNum(data.retail)
+        && isNonNegNum(data.total)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && isValidStr(data.period, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseValue(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'company', 'amount', 'year', 'month', 'period', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'date', 'company', 'amount', 'year', 'month', 'period', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidStr(data.date, 20)
+        && isValidStr(data.company, 120)
+        && isNonNegNum(data.amount)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && isValidStr(data.period, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOpeningValue(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'openingQty', 'bills', 'totalBillQty', 'totalBillValue', 'averageRate', 'totalOpeningQty', 'totalOpeningValue', 'year', 'month', 'period', 'savedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'openingQty', 'bills', 'totalBillQty', 'totalBillValue', 'averageRate', 'totalOpeningQty', 'totalOpeningValue', 'year', 'month', 'period', 'savedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidStr(data.name, 150)
+        && isNonNegNum(data.openingQty)
+        && isValidBills(data.bills)
+        && isNonNegNum(data.totalBillQty)
+        && isNonNegNum(data.totalBillValue)
+        && isNonNegNum(data.averageRate)
+        && isNonNegNum(data.totalOpeningQty)
+        && isNonNegNum(data.totalOpeningValue)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && isValidStr(data.period, 10)
+        && isValidStr(data.savedAt, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClosingValue(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'batchId', 'date', 'year', 'month', 'period', 'productName', 'openingQty', 'openingRate', 'openingValue', 'purchaseBills', 'purchaseQty', 'purchaseValue', 'availableQty', 'totalStockValue', 'averageRate', 'closingQty', 'closingValue', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'batchId', 'date', 'year', 'month', 'period', 'productName', 'openingQty', 'openingRate', 'openingValue', 'purchaseBills', 'purchaseQty', 'purchaseValue', 'availableQty', 'totalStockValue', 'averageRate', 'closingQty', 'closingValue', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isNonNegNum(data.batchId)
+        && isValidStr(data.date, 20)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && isValidStr(data.period, 10)
+        && isValidStr(data.productName, 150)
+        && isNonNegNum(data.openingQty)
+        && isNonNegNum(data.openingRate)
+        && isNonNegNum(data.openingValue)
+        && isValidBills(data.purchaseBills)
+        && isNonNegNum(data.purchaseQty)
+        && isNonNegNum(data.purchaseValue)
+        && isNonNegNum(data.availableQty)
+        && isNonNegNum(data.totalStockValue)
+        && isNonNegNum(data.averageRate)
+        && isNonNegNum(data.closingQty)
+        && isNonNegNum(data.closingValue)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNetProfit(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'period', 'year', 'month', 'sales', 'opening', 'purchase', 'closing', 'expense', 'net', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'period', 'year', 'month', 'sales', 'opening', 'purchase', 'closing', 'expense', 'net', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidStr(data.period, 10)
+        && isValidYear(data.year)
+        && isValidStr(data.month, 20)
+        && isNonNegNum(data.sales)
+        && isNonNegNum(data.opening)
+        && isNonNegNum(data.purchase)
+        && isNonNegNum(data.closing)
+        && isNonNegNum(data.expense)
+        && isNum(data.net)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // User Workspace root
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+      allow delete: if false;
+
+      // Isolated PII profile
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'profile' && isOwner(userId) && workspaceExists(userId);
+        allow create: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'profile'
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidPrivateProfile(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'profile'
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidPrivateProfile(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // Products
+      match /products/{productId} {
+        allow get: if isValidId(userId) && isValidId(productId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(productId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidProduct(incoming(), productId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(productId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidProduct(incoming(), productId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'company', 'name', 'unit', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(productId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Opening Stock
+      match /openingStock/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidStockCount(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidStockCount(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['qty', 'date', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Purchase Stock
+      match /purchaseStock/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidStockPurchase(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidStockPurchase(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productId', 'rate', 'qty', 'total', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Closing Stock
+      match /closingStock/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidStockCount(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidStockCount(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['qty', 'date', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Expenses
+      match /expenses/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidExpense(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidExpense(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'amount', 'year', 'month', 'period', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Sales
+      match /sales/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidSale(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidSale(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'wholesale', 'retail', 'total', 'year', 'month', 'period', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Purchase Values
+      match /purchaseValues/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidPurchaseValue(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidPurchaseValue(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'company', 'amount', 'year', 'month', 'period', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Opening Value Products
+      match /openingValueProducts/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidOpeningValue(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidOpeningValue(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'openingQty', 'bills', 'totalBillQty', 'totalBillValue', 'averageRate', 'totalOpeningQty', 'totalOpeningValue', 'year', 'month', 'period', 'savedAt', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Closing Value Records
+      match /closingValueRecords/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidClosingValue(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidClosingValue(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['closingQty', 'closingValue', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+
+      // Net Profit History
+      match /profitHistory/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidNetProfit(incoming(), recordId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && workspaceExists(userId)
+          && isValidNetProfit(incoming(), recordId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['sales', 'opening', 'purchase', 'closing', 'expense', 'net', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId) && workspaceExists(userId);
+      }
+    }
+  }
+}
